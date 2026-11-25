@@ -43,6 +43,7 @@ export X509_USER_PROXY="$HOME/private/x509up_u$(id -u)"
 if [[ -n "$ITERM_SESSION_ID" && -r "$HOME/.iterm2_shell_integration.{{ .shell }}" ]]; then
     source "$HOME/.iterm2_shell_integration.{{ .shell }}"
     export ITERM2_SQUELCH_MARK=1
+    [[ -d "$HOME/.iterm2" && ":$PATH:" != *":$HOME/.iterm2:"* ]] && PATH="$PATH:$HOME/.iterm2"
 fi
 
 # VS Code shell integration

@@ -43,7 +43,9 @@ The `.location` variable comes from `.chezmoi.toml.tmpl` and must be one of the 
 
 - All platforms: uv, uvx, bat, bat-extras, fd, rg, dust, hyperfine, sd, git-cliff, zoxide, btm, procs, tldr, gping, glow
 - Linux only (macOS uses MacPorts): fzf, direnv, starship, gh, eza, glab
-- iTerm2 shell integration scripts (`~/.iterm2_shell_integration.{zsh,bash}`)
+- iTerm2 shell integration scripts (`~/.iterm2_shell_integration.{zsh,bash}`) and the
+  utilities (`imgcat`, `it2copy`, ...) in `~/.iterm2/` (an `exact` archive of the
+  repo's `utilities/` dir, added to `PATH` inside iTerm2 by `shellrc`)
 - `$target` is the Rust triple; Linux always uses the static `musl` builds
 - Asset names are matched with globs (`bat-*-%s.tar.gz`) and versioned archive
   directories are removed with `stripComponents = 1`, so no version lookups are needed

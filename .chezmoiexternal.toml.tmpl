@@ -1,6 +1,6 @@
 {{- /*
   Binaries downloaded to ~/.local/bin from GitHub/GitLab releases,
-  plus the iTerm2 shell integration scripts.
+  plus the iTerm2 shell integration scripts and utilities.
 
   Naming schemes used by the upstream release assets:
     $target   Rust target triple, e.g. x86_64-unknown-linux-musl, aarch64-apple-darwin
@@ -27,6 +27,15 @@
    url = "https://iterm2.com/shell_integration/{{ . }}"
    refreshPeriod = "168h"
 {{- end }}
+
+# iTerm2 utilities (imgcat, it2copy, ...) from the utilities/ directory of the repo
+[".iterm2"]
+   type = "archive"
+   url = "https://github.com/gnachman/iTerm2-shell-integration/archive/refs/heads/main.tar.gz"
+   exact = true
+   stripComponents = 2
+   include = ["*/utilities", "*/utilities/**"]
+   refreshPeriod = "168h"
 {{- $batExtras := gitHubLatestReleaseAssetURL "eth-p/bat-extras" "bat-extras-*.zip" }}
 {{- range list "batdiff" "batgrep" "batman" "batpipe" "batwatch" "prettybat" }}
 
