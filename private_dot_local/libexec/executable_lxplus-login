@@ -8,7 +8,9 @@
 #
 # If no shared connection is open yet, it starts one in the background with
 # `ssh -MNf`, using bw-ssh_helper.sh as SSH_ASKPASS. The calling ssh (or scp,
-# rsync, git, VS Code) then reuses it without any prompt.
+# rsync, git, VS Code) then reuses it without any prompt. An existing
+# connection whose Kerberos ticket on lxplus can no longer be renewed is
+# replaced by a fresh login (see master_usable).
 #
 # It always exits 1, so the Match block never applies any options. If the
 # login fails, ssh simply continues with its normal prompts.
@@ -17,12 +19,61 @@
 [[ -n ${LXPLUS_LOGIN_ACTIVE-} ]] && exit 1
 export LXPLUS_LOGIN_ACTIVE=1
 
+# `ssh -O check|exit|stop HOST` evaluates the Match block too: don't log in
+# (or replace the master) just to control or kill it. ssh runs this hook
+# directly, so the parent's command line is the ssh invocation.
+control_re='(^|[[:space:]])-[[:alnum:]]*O'
+[[ $(ps -o args= -p "$PPID" 2>/dev/null) =~ $control_re ]] && exit 1
+
 readonly HOST=${1:?usage: lxplus-login HOST}
 LIBEXEC=$(cd "$(dirname "$0")" && pwd)
 readonly LIBEXEC
 readonly LOG=${TMPDIR:-/tmp}/lxplus-login.$UID.log
 
+readonly CHECK_MINUTES=10   # how often to check the ticket behind a live master
+readonly TICKET_HOURS=${LXPLUS_LOGIN_HOURS:-10}  # minimum ticket lifetime left on lxplus
+
 master_alive() { ssh -O check "$HOST" >/dev/null 2>&1; }
+
+# Runs on lxplus (bash -s HOURS): succeed if the Kerberos ticket can be kept
+# alive for at least HOURS more, and refresh the AFS token. The limit is the
+# "renew until" time (the krenew from ~/.ssh/rc renews up to it), or the expiry
+# of a ticket that is not renewable. If klist's output can't be parsed, only
+# the current validity is checked.
+read -r -d '' REMOTE_CHECK <<'EOF'
+export LC_ALL=C
+if command -v krenew >/dev/null; then krenew -H 30 || exit 1; else klist -s || exit 1; fi
+limit=$(klist 2>/dev/null | awk '
+  /krbtgt\// && !end { end = $3 " " $4 }
+  /renew until/ && !renew { renew = $3 " " $4 }
+  END { print (renew != "" ? renew : end) }')
+if t=$(date -d "$limit" +%s 2>/dev/null); then
+  [ $(( t - $(date +%s) )) -ge $(( $1 * 3600 )) ] || exit 1
+fi
+aklog
+EOF
+readonly REMOTE_CHECK
+
+# A master can outlive the Kerberos ticket of the login that opened it (it is
+# only renewable for a limited time); sessions through it then get no AFS
+# token. At most every CHECK_MINUTES (the stamp file next to the socket
+# remembers the last success), run REMOTE_CHECK through the master. If it
+# fails, stop the master: open sessions keep running, but the socket is
+# released for a fresh login, which gets a new ticket.
+master_usable() {
+  local stamp=$1.ok
+  master_alive || { rm -f "$stamp"; return 1; }
+  [[ -n $(find "$stamp" -mmin -"$CHECK_MINUTES" 2>/dev/null) ]] && return 0
+  if ssh -o BatchMode=yes -o ControlMaster=no "$HOST" bash -s -- "$TICKET_HOURS" \
+       <<<"$REMOTE_CHECK" >/dev/null 2>&1; then
+    touch "$stamp"
+    return 0
+  fi
+  echo "lxplus-login: Kerberos ticket on $HOST expires within ${TICKET_HOURS}h, replacing the shared connection" >&2
+  ssh -O stop "$HOST" >/dev/null 2>&1
+  rm -f "$stamp"
+  return 1
+}
 
 # Load BW_SESSION (from the keychain/keyring, or by unlocking). ssh runs this
 # hook with stdin on /dev/null, so an unlock prompt needs /dev/tty.
@@ -38,11 +89,11 @@ bitwarden_session() {
 }
 
 main() {
-  master_alive && return
-
   local cp
   cp=$(ssh -G "$HOST" 2>/dev/null | awk '$1 == "controlpath" { print $2 }')
   [[ -n $cp && $cp != none ]] || return   # multiplexing not configured
+
+  master_usable "$cp" && return
 
   # Serialize parallel connections (VS Code opens several at once) so only
   # one login happens. A stale lock older than 2 minutes is removed.
