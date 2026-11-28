@@ -80,4 +80,12 @@ for _f in conda mamba; do
     [ -r "$_conda/etc/profile.d/$_f.sh" ] && source "$_conda/etc/profile.d/$_f.sh"
 done
 unset _f _conda
+
+# ssh-agent of this login node, started by ~/.bash_profile (no agent
+# forwarding on cbe.next); needed in shells that are not children of a login
+_sock="$HOME/.ssh/agent.$(hostname -s).sock"
+if [ -S "$_sock" ] && ! ssh-add -l >/dev/null 2>&1; then
+    export SSH_AUTH_SOCK="$_sock"
+fi
+unset _sock
 {{- end }}

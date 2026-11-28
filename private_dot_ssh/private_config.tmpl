@@ -80,6 +80,13 @@ Host newton
 Host gitlab.cern.ch
   Port 7999
 
+{{- if eq .location "clip" }}
+
+# Load id_ed25519 into the local agent (see ~/.bash_profile) on first use
+Host *
+  AddKeysToAgent yes
+{{- end }}
+
 {{- if eq .chezmoi.os "darwin" }}
 
 Host *

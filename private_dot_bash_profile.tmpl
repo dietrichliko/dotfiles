@@ -11,6 +11,26 @@ export PATH="$HOME/.local/bin:/opt/local/bin:/opt/local/sbin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 {{ end -}}
 
+{{- if eq .location "clip" }}
+# cbe.next: the VBC certificates forbid agent forwarding, so run one ssh-agent
+# per login node with a fixed socket and load id_ed25519 into it (passphrase
+# asked once per agent, on a login with a terminal). A forwarded agent that
+# has the key, should VBC ever allow it, is kept.
+_key=$HOME/.ssh/id_ed25519
+if [ -r "$_key" ] && ! ssh-add -T "$_key.pub" >/dev/null 2>&1; then
+    export SSH_AUTH_SOCK="$HOME/.ssh/agent.$(hostname -s).sock"
+    ssh-add -l >/dev/null 2>&1
+    if [ $? -eq 2 ]; then   # no agent listening on the socket
+        rm -f "$SSH_AUTH_SOCK"
+        ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null 2>&1
+    fi
+    if ! ssh-add -T "$_key.pub" >/dev/null 2>&1 && [ -t 0 ]; then
+        ssh-add -q "$_key"
+    fi
+fi
+unset _key
+{{ end }}
+
 {{- if eq .chezmoi.os "linux" }}
 # Refresh VOMS proxy once per day (needs the ssh-agent for its passphrase)
 if [ -S "${SSH_AUTH_SOCK-}" ] && command -v voms-agent >/dev/null 2>&1; then
