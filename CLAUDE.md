@@ -74,6 +74,23 @@ The `.location` variable comes from `.chezmoi.toml.tmpl` and must be one of the 
 
 When `$HOME` is on AFS (`/afs/...`), `shellrc` redirects caches to `/tmp` to avoid AFS quota exhaustion. This affects: pip, uv, cargo, go, npm, starship, and XDG runtime/cache/state dirs.
 
+## SSH agent on cbe.next
+
+The VBC step-ca certificates (`cbe-login`) have no `permit-agent-forwarding`, and cbe.next
+accepts only these certificates, so no agent is forwarded there. Instead `~/.ssh/id_ed25519`
+(copied by hand, passphrase-protected) is loaded into a local agent; git over SSH, `ssh-crypt`
+(`20-globus`) and `voms-agent` need it. All of this is for location `clip` only:
+
+- `private_dot_bash_profile.tmpl`: one `ssh-agent` per login node on `~/.ssh/agent.<node>.sock`
+  (cbe.next = `cbe-login-0` and `cbe-login-1`; a socket in the shared home only works on its own
+  node). It survives logout and is reused; `ssh-add` asks for the passphrase on a login with a
+  terminal. Must run before the `voms-agent` call. A forwarded agent that has the key is kept.
+- `shellrc`: non-login shells (VS Code terminals) use the same socket.
+- `private_config.tmpl`: `AddKeysToAgent yes`, for agents started without a terminal.
+
+A VBC ticket asking for `permit-agent-forwarding` is open. If granted, forwarding works without
+changes; then remove the key from cbe.next and drop these blocks.
+
 ## Applying changes
 
 ```sh
