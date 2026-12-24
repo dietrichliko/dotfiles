@@ -2,9 +2,11 @@
 # lxplus-login — make sure a shared SSH connection (ControlMaster) to lxplus
 # exists, answering the password and 2FA prompts from Bitwarden.
 #
-# Called from ~/.ssh/config before every connection to lxplus or delphi:
+# Called from ~/.ssh/config before every connection to lxplus, a specific node
+# (lxplus901) or delphi; each host name has its own shared connection:
 #
-#   Match originalhost lxplus,lxplus.cern.ch,delphi exec "~/.local/libexec/lxplus-login %n"
+#   Match originalhost lxplus,lxplus.cern.ch,lxplus???,lxplus???.cern.ch,delphi exec \
+#     "~/.local/libexec/lxplus-login %n"
 #
 # If no shared connection is open yet, it starts one in the background with
 # `ssh -MNf`, using bw-ssh_helper.sh as SSH_ASKPASS. The calling ssh (or scp,
