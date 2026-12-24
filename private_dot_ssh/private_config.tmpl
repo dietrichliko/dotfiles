@@ -30,7 +30,7 @@ Host cmsconnect login-el7.uscms.org
 
 # Open a shared lxplus connection, with password and 2FA from Bitwarden,
 # when none exists yet (always exits 1)
-Match originalhost lxplus,lxplus.cern.ch,lxplus???,lxplus???.cern.ch,delphi exec "~/.local/libexec/lxplus-login %n"
+Match originalhost lxplus,lxplus.cern.ch,lxplus???,lxplus????,lxplus???.cern.ch,lxplus????.cern.ch,!lxplus-*,delphi exec "~/.local/libexec/lxplus-login %n"
 {{- end }}
 
 # lxplus with two accounts: delphi uses the dliko account
@@ -39,20 +39,20 @@ Host delphi
 
 {{- if ne .location "lxplus" }}
 
-# Specific nodes, e.g. lxplus901: each gets its own shared connection. Not on
+# Specific nodes, e.g. lxplus901 or lxplus9116: each gets its own shared connection. Not on
 # lxplus itself, where hops between nodes keep the system defaults.
-Host lxplus???
+Host lxplus??? lxplus???? !lxplus-*
   Hostname %h.cern.ch
 
-Host lxplus???.cern.ch
+Host lxplus???.cern.ch lxplus????.cern.ch !lxplus-*
   Hostname %h
 
 # All nodes share the host keys of lxplus.cern.ch
-Host lxplus??? lxplus???.cern.ch
+Host lxplus??? lxplus???? lxplus???.cern.ch lxplus????.cern.ch !lxplus-*
   HostKeyAlias lxplus.cern.ch
 {{- end }}
 
-Host lxplus lxplus.cern.ch delphi{{ if ne .location "lxplus" }} lxplus??? lxplus???.cern.ch{{ end }}
+Host lxplus lxplus.cern.ch delphi{{ if ne .location "lxplus" }} lxplus??? lxplus???? lxplus???.cern.ch lxplus????.cern.ch !lxplus-*{{ end }}
   Hostname lxplus.cern.ch
   User liko
   ForwardAgent yes

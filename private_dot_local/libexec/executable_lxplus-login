@@ -5,7 +5,7 @@
 # Called from ~/.ssh/config before every connection to lxplus, a specific node
 # (lxplus901) or delphi; each host name has its own shared connection:
 #
-#   Match originalhost lxplus,lxplus.cern.ch,lxplus???,lxplus???.cern.ch,delphi exec \
+#   Match originalhost lxplus,lxplus.cern.ch,lxplus???,lxplus????,lxplus???.cern.ch,lxplus????.cern.ch,!lxplus-*,delphi exec \
 #     "~/.local/libexec/lxplus-login %n"
 #
 # If no shared connection is open yet, it starts one in the background with
