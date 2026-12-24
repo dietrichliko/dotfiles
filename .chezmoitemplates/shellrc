@@ -42,13 +42,8 @@ export X509_USER_PROXY="$HOME/private/x509up_u$(id -u)"
 # Shared functions (path printers, CVMFS setups)
 [ -f "$HOME/.config/shell/funcs.sh" ] && source "$HOME/.config/shell/funcs.sh"
 
-# iTerm2 shell integration, also over ssh and in `tm` (tmux -CC)
-if [[ -r "$HOME/.iterm2_shell_integration.{{ .shell }}" ]] && in-iterm2; then
-    if [[ -n "$TMUX" ]]; then
-        # the scripts skip tmux by default
-        ITERM_ENABLE_SHELL_INTEGRATION_WITH_TMUX=1
-        LC_TERMINAL=iTerm2
-    fi
+# iTerm2 shell integration
+if [[ -n "$ITERM_SESSION_ID" && -r "$HOME/.iterm2_shell_integration.{{ .shell }}" ]]; then
     source "$HOME/.iterm2_shell_integration.{{ .shell }}"
     export ITERM2_SQUELCH_MARK=1
     [[ -d "$HOME/.iterm2" && ":$PATH:" != *":$HOME/.iterm2:"* ]] && PATH="$PATH:$HOME/.iterm2"

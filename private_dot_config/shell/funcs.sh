@@ -46,27 +46,3 @@ tmux-where() {
             echo "tmux: probably running on $_node (last seen $(date -r "$_dir/$_node" '+%d %b %H:%M'))"
     done
 }
-
-# in-iterm2 — true if the terminal is iTerm2. Servers do not accept iTerm2's
-# variables over ssh, so there the terminal itself is asked: iTerm2 answers the
-# first query, every terminal the second. Gives up after 1 s without an answer.
-in-iterm2() {
-    [ "$TERM_PROGRAM" != "vscode" ] || return 1
-    if [ -n "$TMUX" ]; then
-        # plain tmux discards the codes, only control mode (-CC) passes them on
-        tmux list-clients -t "$TMUX_PANE" -F '#{client_control_mode}' 2>/dev/null | grep -q 1
-        return
-    fi
-    [ -z "$ITERM_SESSION_ID" ] || return 0
-    [ -n "$SSH_CONNECTION" ] && [ -t 0 ] && [ -t 1 ] || return 1
-    local _tty _char _reply=""
-    _tty=$(stty -g) || return 1
-    stty raw -echo min 0 time 10
-    printf '\033[1337n\033[5n'
-    while _char=$(dd bs=1 count=1 2>/dev/null) && [ -n "$_char" ]; do
-        _reply="$_reply$_char"
-        case "$_reply" in *"[0n") break ;; esac
-    done
-    stty "$_tty"
-    case "$_reply" in *ITERM2*) return 0 ;; *) return 1 ;; esac
-}
