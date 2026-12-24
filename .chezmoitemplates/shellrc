@@ -7,6 +7,9 @@ alias vi='vim'
 export EDITOR=vim
 export VISUAL=vim
 
+# tmux session "main" as native iTerm2 tabs (-CC works only in iTerm2)
+alias tm='tmux -CC new-session -A -s main'
+
 # CERN gitlab as default
 export GITLAB_HOST=gitlab.cern.ch
 
@@ -90,3 +93,8 @@ if [ -S "$_sock" ] && ! ssh-add -l >/dev/null 2>&1; then
 fi
 unset _sock
 {{- end }}
+
+# At login, remind of tmux sessions on this or another node
+if [[ -z "$TMUX" ]] && {{ if eq .shell "zsh" }}[[ -o login ]]{{ else }}shopt -q login_shell{{ end }}; then
+    tmux-where
+fi
