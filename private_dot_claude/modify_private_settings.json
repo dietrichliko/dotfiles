@@ -1,0 +1,22 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Merge the shared settings below into ~/.claude/settings.json. Everything else
+  (hooks, permissions, model, autoMode, ...) belongs to the machine and is kept.
+  The file is only rewritten when a shared value differs, because Claude Code
+  edits it too and toPrettyJson sorts the keys.
+*/ -}}
+{{- $shared := dict
+      "tui" "fullscreen"
+      "theme" "dark"
+      "statusLine" (dict "type" "command" "command" "bash ~/.claude/statusline-command.sh")
+-}}
+{{- $current := dict -}}
+{{- if trim .chezmoi.stdin }}{{ $current = fromJson .chezmoi.stdin }}{{ end -}}
+{{- $changed := false -}}
+{{- range $key, $value := $shared -}}
+{{-   if ne (toJson (get $current $key)) (toJson $value) -}}
+{{-     $_ := set $current $key $value -}}
+{{-     $changed = true -}}
+{{-   end -}}
+{{- end -}}
+{{- if $changed }}{{ toPrettyJson $current }}{{ else }}{{ .chezmoi.stdin }}{{ end -}}
