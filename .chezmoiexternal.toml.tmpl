@@ -120,6 +120,14 @@
    executable = true
    refreshPeriod = "168h"
 
+[".local/bin/step"]
+   type = "archive-file"
+   url = {{ gitHubLatestReleaseAssetURL "smallstep/cli" (printf "step_linux_%s.tar.gz" $arch) | quote }}
+   path = "bin/step"
+   stripComponents = 1
+   executable = true
+   refreshPeriod = "168h"
+
 [".local/bin/direnv"]
    type = "file"
    url = {{ gitHubLatestReleaseAssetURL "direnv/direnv" (printf "direnv.linux-%s" $arch) | quote }}

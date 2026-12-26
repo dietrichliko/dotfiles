@@ -23,7 +23,13 @@ readonly LOCKDIR=${TMPDIR:-/tmp}/cbe-login.$UID.lock
 # Return 0 if a certificate for $IDENTITY in the agent is valid for at least $MARGIN.
 cert_valid() {
   local limit line to
-  limit=$(date -v+"$MARGIN" +%Y-%m-%dT%H:%M:%S) || return 1
+  if date -v+1M >/dev/null 2>&1; then   # BSD/macOS
+    limit=$(date -v+"$MARGIN" +%Y-%m-%dT%H:%M:%S) || return 1
+  else                                   # GNU: translate 30M -> "30 minutes"
+    local n=${MARGIN%[MHdm]} u=${MARGIN: -1}
+    case $u in M) u=minutes ;; H) u=hours ;; d) u=days ;; m) u=months ;; *) return 1 ;; esac
+    limit=$(date -d "+$n $u" +%Y-%m-%dT%H:%M:%S) || return 1
+  fi
   while IFS= read -r line; do
     to=$(printf '%s\n' "$line" | ssh-keygen -L -f - 2>/dev/null | awk '/Valid:/ {print $NF}')
     [[ -n $to && $to > $limit ]] && return 0

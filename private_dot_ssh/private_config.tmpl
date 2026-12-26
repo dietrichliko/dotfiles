@@ -8,7 +8,7 @@ Host clip cbe.vbc.ac.at
   User dietrich.liko
   ForwardAgent yes
 
-{{- if eq .chezmoi.os "darwin" }}
+{{- if eq .location "desktop" }}
 
 # Obtain/renew VBC step-ca SSH certificate when needed (always exits 1)
 Match originalhost cbe.next,sshjump.vbc.ac.at exec "~/.local/libexec/cbe-login"
