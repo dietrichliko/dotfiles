@@ -1,0 +1,20 @@
+{{- /*
+  Install Claude Code where it is missing. Updates are left to its own
+  updater. Not on clip, which has a shared installation.
+*/ -}}
+{{- if has .location (list "desktop" "lxplus" "cmsconnect") -}}
+#!/bin/bash
+set -uo pipefail
+
+if [[ -x $HOME/.local/bin/claude ]] || command -v claude >/dev/null 2>&1; then
+    exit 0
+fi
+
+echo "claude: installing Claude Code"
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT
+if ! curl -fsSL https://claude.ai/install.sh -o "$tmp" || ! bash "$tmp"; then
+    echo "claude: installation failed; run 'chezmoi apply' again later." >&2
+    exit 1
+fi
+{{- end }}
