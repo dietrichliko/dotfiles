@@ -65,7 +65,8 @@ The `.location` variable comes from `.chezmoi.toml.tmpl` and must be one of the 
 | `private_dot_zshrc.tmpl` / `private_dot_bashrc.tmpl` | shell-specific options, then include `shellrc` |
 | `private_dot_config/shell/funcs.sh` | shell functions for zsh and bash (`showpath`, CVMFS setups) |
 | `.chezmoiremove` | formerly managed files to delete on apply |
-| `private_dot_claude/modify_private_settings.json` | merges shared Claude Code settings (theme, tui, status line) into `~/.claude/settings.json`; hooks, permissions, model and `autoMode` stay per machine |
+| `.chezmoitemplates/claude-settings.json` | merges shared Claude Code settings (theme, tui, status line) into `settings.json` of `~/.claude` and `~/.claude-personal` (via their `modify_private_settings.json`); hooks, permissions, model and `autoMode` stay per machine |
+| `private_dot_claude-personal/` | config folder of the personal Claude account, used by the `claude-personal` alias (`CLAUDE_CONFIG_DIR`) |
 | `private_dot_config/starship.toml` | starship prompt (gruvbox dark) |
 | `private_dot_config/direnv/` | direnv config + CERN-specific layouts |
 | `private_dot_ssh/` | SSH config (private) |

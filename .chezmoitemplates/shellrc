@@ -10,6 +10,9 @@ export VISUAL=vim
 # tmux session "main" as native iTerm2 tabs (-CC works only in iTerm2)
 alias tm='tmux -CC new-session -A -s main'
 
+# Claude Code with the personal account (own login, settings and history)
+alias claude-personal='CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude'
+
 # CERN gitlab as default
 export GITLAB_HOST=gitlab.cern.ch
 
