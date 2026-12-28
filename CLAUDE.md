@@ -4,13 +4,14 @@ This is a personal dotfiles repository managed by [chezmoi](https://www.chezmoi.
 
 ## Target environments
 
-Three named locations, auto-detected in `.chezmoi.toml.tmpl`:
+Four named locations, auto-detected in `.chezmoi.toml.tmpl`:
 
 | Location | Description | Detection |
 |---|---|---|
 | `desktop` | personal machines: macOS and Fedora 45 Silverblue (default) | fallback |
 | `lxplus` | CERN lxplus cluster | hostname matches `lxplus\d+\.cern\.ch` |
 | `clip` | Vienna VBC cluster CBE next (`ssh cbe.next`) | hostname ends in `.clip.vbc.ac.at` |
+| `cmsconnect` | CMS Connect submit node (`ssh cmsconnect`, `login.uscms.org`) | hostname is `cmscon.hep.wisc.edu` |
 
 The detected location is stored as `.location` and used throughout templates.
 
@@ -34,7 +35,7 @@ Templates use Go template syntax. Common idioms in this repo:
 {{ if hasPrefix "/afs" .chezmoi.homeDir }} ... {{ end }} # AFS home detection (prefix first!)
 ```
 
-The `.location` variable comes from `.chezmoi.toml.tmpl` and must be one of the three values above.
+The `.location` variable comes from `.chezmoi.toml.tmpl` and must be one of the four values above.
 `desktop` does not imply macOS — check `.chezmoi.os` separately.
 
 ## External binaries
@@ -94,6 +95,12 @@ accepts only these certificates, so no agent is forwarded there. Instead `~/.ssh
 
 A VBC ticket asking for `permit-agent-forwarding` is open. If granted, forwarding works without
 changes; then remove the key from cbe.next and drop these blocks.
+
+## CMS Connect
+
+`ssh cmsconnect` forwards the agent, which `20-globus` needs to decrypt the grid certificate
+and `voms-agent` to renew the proxy. Login keys are managed centrally by the service, so
+`~/.ssh/authorized_keys` is not deployed there.
 
 ## Applying changes
 

@@ -3,6 +3,8 @@
     location = "lxplus"
 {{ else if regexMatch "\\.clip\\.vbc\\.ac\\.at$" .chezmoi.fqdnHostname }}
     location = "clip"
+{{ else if regexMatch "^cmscon\\d*\\.hep\\.wisc\\.edu$" .chezmoi.fqdnHostname }}
+    location = "cmsconnect"
 {{ else }}
     location = "desktop"
 {{ end -}}
