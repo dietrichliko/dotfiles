@@ -21,10 +21,11 @@ Host cbe.next
   HostName cbenext.vbc.ac.at
   ProxyJump sshjump.vbc.ac.at
 
-Host cmsconnect login-el7.uscms.org
-  Hostname login-el7.uscms.org
-  User liko
-  ForwardAgent yes
+Host cmsconnect
+  Hostname login.uscms.org
+  User dietrich.liko
+  IdentityFile ~/.ssh/id_ed25519
+  ServerAliveInterval 60
 
 {{- if eq .location "desktop" }}
 
