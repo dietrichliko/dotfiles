@@ -9,6 +9,10 @@ SAVEHIST=1000
 setopt appendhistory autocd extendedglob nomatch notify histignorealldups sharehistory
 setopt interactivecomments  # allow # comments on the command line
 
+# Emacs keys (Ctrl-A, Ctrl-E, ...). Without this, zsh picks vi mode when it
+# inherits EDITOR=vim, as in tmux. Must come before the key bindings in shellrc.
+bindkey -e
+
 typeset -U cdpath
 
 {{ includeTemplate "shellrc" (merge (dict "shell" "zsh") .) }}
